@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width,
+        initial-scale=1.0"/>
+        <title> Quiz game</title>
+
+        <style>
+            
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body{
+                background: #f5efe6;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                padding: 1rem;
+                font-family: sans-serif;
+            }
+            .container{
+                background-color: white;
+                border-radius: 1rem;
+                box-shadow: 0 10xp 30px rgba(0, 0, 0, 0.1);
+                width: 100%;
+                max-width: 600px;
+                overflow: hidden;
+                position: relative;
+            }
+            .screen {
+                display: none;
+                padding: 2rem;
+                text-align: center;
+           }
+           .screen.active{
+                display: block;
+            }
+            #start-screen h2{
+                color: #2563eb;
+                margin-bottom: 20px;
+                font-size: 2.0rem;
+            }
+            #start-screen p{
+                color: #073b4c;
+                margin-bottom: 30px;
+                font-size: 1.0rem;
+            }
+
+            .quiz-header{
+                margin-bottom: 1rem;
+            }
+            #question-text {
+                color: #333;
+                font-size: 0.5 rem;
+                margin-bottom: 1rem;
+                line-height: 1.4;
+            }
+            .quiz-info{
+                display: flex;
+                justify-content: space-between;
+                color: #656;
+                margin-bottom: 10px;
+            }
+            .answers-container {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 25px;
+            }
+            .answer-btn {
+                background-color: #f8f0e5;
+                color: #333;
+                border: 2px solid  #eadbc8;
+                padding: 1rem;
+                cursor: pointer;
+                text-align: left;
+                transition: all 0.3s ease;
+            }
+            .answer-btn:hover{
+                background-color: #eadbc8;
+                border-color: #dac0ae;
+            } 
+            .answer-btn.correct{
+                background-color: #e6fff0;
+                border-color: #ffbdbd;
+                color: #dc3545;
+          }
+            .progress-bar {
+                height: 10px;
+                background-color: #f8f0e5;
+                border-radius: 5px;
+                overflow: hidden;
+                margin-top: 20px;
+           }
+            .progress {
+                height:100%;
+                background-color: rgba(255, 255, 255, 0.6);
+                width: 0%;
+                transition: width 0.3s ease ;
+            }
+
+
+            #result-screen h2 {
+                color: #2563eb;
+                margin-bottom: 30px;
+             }
+            .result-info {
+                background-color: #f8f0e5;
+                border-radius: 10px;
+                padding: 20px;
+                margin-bottom: 30px;
+            }
+            .result-info p {
+                font-size: 1.5rem;
+                font-weight: 600;
+                color: #2563eb;
+          }
+          h2{
+            font-family: Georgia, 'Times New Roman', Times, serif;
+          }
+          p{
+            font-family: 'Times New Roman', Times, serif;
+            font-size: small;
+            padding: 2rem;
+          }
+            button{
+                background-color:#2563eb;
+                color: white;
+                border: none;
+                border-radius: 10px;
+                padding: 15px 30px;
+                font-size: 1.1rem;
+                cursor: pointer;
+            }
+            button:hover {
+                background-color: #4F46E5;
+            }
+
+            /* Responsive  design*/
+            @media (max-width:500px){
+            /* When we hit 500px and below implement the styles below*/
+
+            .screen{
+                padding: 1rem;
+                font-size: 1.0rem;
+            }
+     }
+
+
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="screen active" id="start-screen">
+                <h2> Quiz Time with 'Star Born' The Gee <br> (EDITION 2)</h2>
+              
+                <p> Test your knowledge with these fun questions!! </p>
+                <button id="start-btn"> Start quiz</button>
+                 </div>
+
+
+            <div class="screen" id="quiz-screen"> 
+                <div class="quiz-header">
+                    <h2 id="question-text">Question goes here </h2>
+                    <div class="quiz-info"> 
+                        <p> 
+                            Question <span id="current-question">1</span> of <span id="total-questions"> 5 </span>
+                        </p>
+                        <p>
+                            score: <span id="score"> 0 </span>
+                        </p>
+                    </div>
+
+                </div>
+                <div id="answers-container" class="answers-container">
+    
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress">
+
+                    </div>
+
+                </div>
+            </div>
+            <div id="result-screen" class="screen">
+                <h2> Quiz Results</h2>
+                <div class="result-info"> 
+                    <p> You scored <span id="final-score"> 0 </span> Out of <span id="max-score"> 20</span>
+                    </p>
+                    <div id="result-message"> Good job!</div>
+                </div>
+                <button id="restart-btn"> Restart Quiz</button>
+            <p>Excited? Intrested in more of these?</p>
+            <p> Contact me through this email:</p>
+            <strong>masesedancan3 <br>@gmail.com</strong>
+            <p>I am also a Front-end Developer, i design stylish and appealing websites using<br><strong> HTML, CSS, JAVASCRIPT and REACT </strong></p>
+            </div>
+        </div>
+
+        <script>
+        const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result-screen");
+const startButton = document.getElementById("start-btn");
+const questionText = document.getElementById("question-text");
+const answersContainer = document.getElementById("answers-container");
+const currentQuestionSpan = document.getElementById("current-question");
+const totalQuestionSpan = document.getElementById("total-questions");
+const scoreSpan = document.getElementById("score");
+const finalScoreSpan = document.getElementById("final-score");
+const maxScoreSpan = document.getElementById("max-score");
+const resultMessage = document.getElementById("result-message");
+const restartButton = document.getElementById("restart-btn");
+const progressBar = document.getElementById("progress");
+
+const quizQuestions = [
+    { question: "1. Which substance has the highest melting point of all known substances?", answers: [
+        { text: "Carbon", correct: false },
+        { text: "Osmium", correct: false },
+        { text: "Tungsten", correct: true },
+        { text: "Titanium", correct: false },
+    ]},
+    { question: "2. Which civilization is created with the earliest known writing system?", answers: [
+        { text: "Ancient Egypt", correct: false },
+        { text: "Indus Valley", correct: false },
+        { text: "Sumerians", correct: true },
+        { text: "Shang Dynasty", correct: false },
+    ]},
+    { question: "3. What is the only mammal capable of sustained flight?", answers: [
+        { text: "Flying squirrel", correct: false },
+        { text: "Bat", correct: true },
+        { text: "Sugar glider", correct: false},
+        { text: "Pterodactyl", correct: false },
+    ]},
+    { question: "4. Which sciencist proposed the three laws of planetary motion?", answers: [
+        { text: "Isaac Newton", correct: false },
+        { text: "Johannes Kepler", correct: true },
+        { text: "Galileo Galilei", correct: false },
+        { text: "Tycho Brahe", correct: false },
+    ]},
+    { question: "5. What is the deepest point in Earth's oceans?", answers: [
+        { text: "Mariana Trench ", correct: true },
+        { text: "Java Trench", correct: false },
+        { text: "Tonga Trench", correct: false },
+        { text: "Philippine Trench", correct: false },
+    ]},
+
+
+    { question: "6. Which mathematician is known as the 'father of geometry'?", answers: [
+        { text: "Archimedes", correct: false },
+        { text: "Euclid", correct: true },
+        { text: "Pythagoras", correct: false },
+        { text: "Hypatia", correct: false },
+    ]},
+    { question: "7. Which is the oldest known continously inhabited city?", answers: [
+        { text: "Athens", correct: false },
+        { text: "Varanasi", correct: false },
+        { text: "Jerusalem", correct: false},
+        { text: "Damascus", correct: true },
+    ]},
+    { question: "8. Which planet has the strongest winds in the solar system?", answers: [
+        { text: "Saturn", correct: false },
+        { text: "Jupiter", correct: false },
+        { text: "Neptune", correct: true },
+        { text: "Uranus", correct: false },
+    ]},
+    { question: "9. What is the term for animals that are active during twilight?", answers: [
+        { text: "Diurnal", correct: false },
+        { text: "Nocturnal", correct: false },
+        { text: "Crepuscular", correct: true },
+        { text: "Matutinal", correct: false },
+    ]},
+    { question: "10. Which famous structure was built during the reign of Emperor Shah Jahan ?", answers: [
+        { text: "Red Fort", correct: false },
+        { text: "Taj Mahal", correct: true },
+        { text: "Fatehpur Sikri", correct: false },
+        { text: "Qutub Minar", correct: false },
+    ]},
+
+    { question: "11. Which philosopher wrote 'The Republic'?", answers: [
+        { text: "Aristotle", correct: false },
+        { text: "Plato", correct: true },
+        { text: "Socrates", correct: false },
+        { text: "Heraclitus", correct: false },
+    ]},
+    { question: "12. Which sciencist first proposed that Earth revolves around the sun?", answers: [
+        { text: "Galileo Galilei", correct: false },
+        { text: "Copernicus", correct: true },
+        { text: "Kepler", correct: false },
+        { text: "Aristarchus", correct: false },
+    ]},
+    { question: "13. Which ancient empire built the city of Machu Picchu?", answers: [
+        { text: "Maya", correct: false },
+        { text: "Aztec", correct: false },
+        { text: "Inca", correct: true },
+        { text: "Olmec", correct: false },
+    ]},
+    { question: "14. How many chromosomes are in a human typical cell?", answers: [
+        { text: "23", correct: false },
+        { text: "44", correct: false },
+        { text: "46", correct: true}, 
+        { text: "48", correct: false },
+    ]},
+    { question: "15. Which physicist coined the term 'black hole'?", answers: [
+        { text: "John Wheeler", correct: true },
+        { text: "Stephen Hawking", correct: false },
+        { text: "Karl Schwarzschild", correct: false },
+        { text: "Roger Penrose", correct: false },
+    ]},
+    { question: "16. The largest known galaxy in the observable universe is:", answers: [
+        { text: "Andromeda", correct: false },
+        { text:"IC 1101", correct: true },
+        { text: "Triangulum", correct: false },
+        { text: "Sombrero Galaxy", correct: false },
+    ]},
+{ question: "17. Which mathematician invented calculus(alongside another)?", answers: [
+        { text: "Euler", correct: false },
+        { text: "Gauss", correct:false},
+        { text: "Pascal", correct: false },
+        { text: "Newton", correct: true },
+    ]},
+    { question: "18. What is the world's largest coral reef system?", answers: [
+        { text: "Red Sea Reef", correct: false },
+        { text: "Great Barrier Reef", correct: true },
+        { text: "Mesoamerican Reef ", correct: false },
+        { text: "Andaman Reef", correct: false },
+    ]},
+    { question: "19. Which continent has the highest average elevation?", answers: [
+        { text: "North America", correct: false },
+        { text: "Europe", correct: false },
+        { text: "Asia", correct: false },
+        { text: "Antarctica", correct: true },
+    ]},
+
+    {
+        question: "20. The term 'Reinassance' began in which country?", answers: [
+            { text: "France", correct: false },
+            { text: "Italy", correct: true },
+            { text: "Spain", correct: false },
+            { text: "Netherlands", correct: false },
+        ]
+    }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let answersDisabled = false;
+
+totalQuestionSpan.textContent = quizQuestions.length;
+maxScoreSpan.textContent = quizQuestions.length;
+
+startButton.addEventListener("click", startQuiz);
+restartButton.addEventListener("click", restartQuiz);
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    scoreSpan.textContent = 0;
+    progressBar.style.width = "0%";
+    startScreen.classList.remove("active");
+    quizScreen.classList.add("active");
+    showQuestion();
+}
+
+function showQuestion() {
+    answersDisabled = false;
+    const currentQuestion = quizQuestions[currentQuestionIndex];
+    currentQuestionSpan.textContent = currentQuestionIndex + 1;
+    const progressPercent = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+    progressBar.style.width = progressPercent + "%";
+    questionText.textContent = currentQuestion.question;
+    answersContainer.innerHTML = "";
+
+    currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.textContent = answer.text;
+        button.classList.add("answer-btn");
+        button.dataset.correct = answer.correct;
+        button.addEventListener("click", selectAnswer);
+        answersContainer.appendChild(button);
+    });
+}
+
+function selectAnswer(event) {
+    if (answersDisabled) return;
+    answersDisabled = true;
+
+    const selectedButton = event.target;
+    const isCorrect = selectedButton.dataset.correct === "true";
+
+    Array.from(answersContainer.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+            button.classList.add("correct");
+        } else if (button === selectedButton) {
+            button.classList.add("incorrect");
+        }
+    });
+
+    if (isCorrect) {
+        score++;
+        scoreSpan.textContent = score;
+    }
+
+    setTimeout(() => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizQuestions.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    }, 1000);
+}
+
+function showResults() {
+    quizScreen.classList.remove("active");
+    resultScreen.classList.add("active");
+    finalScoreSpan.textContent = score;
+
+    const percentage = (score / quizQuestions.length) * 100;
+    if (percentage === 100) {
+        resultMessage.textContent = "Perfect! You're a genius!";
+    } else if (percentage >= 80) {
+        resultMessage.textContent = "Great job! You know your stuff!";
+    } else if (percentage >= 60) {
+        resultMessage.textContent = "Good effort! Keep learning!";
+    } else if (percentage >= 40) {
+        resultMessage.textContent = "Not bad! Try again to improve!";
+    } else {
+        resultMessage.textContent = "Keep studying! You'll get better!";
+    }
+}
+
+function restartQuiz() {
+    resultScreen.classList.remove("active");
+    startQuiz();
+}
+
+        </script>
+    </body>
+</html>
